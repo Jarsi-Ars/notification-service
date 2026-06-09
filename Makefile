@@ -1,21 +1,27 @@
-DC = docker compose -f docker/docker-compose.yaml
+DC = docker compose -f docker/docker-compose.yaml --env-file docker/.env
 
-up:
+up: ## Поднять все контейнеры
 	$(DC) up -d --build
 
-down:
+down: ## Остановить контейнеры
 	$(DC) down
 
-sh:
-	$(DC) exec php-fpm sh
+restart: ## Перезапустить все сервисы
+	$(DC) restart
 
-setup:
+ps: ## Список контейнеров
+	$(DC) ps
+
+sh: ## Войти в sh контейнера (service=php-fpm по умолчанию)
+	$(DC) exec $${service:-php-fpm} sh
+
+logs: ## Логи всех сервисов
+	$(DC) logs -f
+
+setup: ## Первоначальная настройка стенда
 	$(DC) exec php-fpm composer install
 	$(DC) exec php-fpm php artisan key:generate --no-interaction
 	$(DC) exec php-fpm php artisan migrate --force
 
-migrate:
+migrate: ## Раскатить новые миграции
 	$(DC) exec php-fpm php artisan migrate
-
-test:
-	$(DC) exec php-fpm php artisan test

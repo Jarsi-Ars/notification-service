@@ -6,6 +6,7 @@
 /storage/*.key
 /.env
 /.env.backup
+/docker/.env
 /.phpunit.cache
 /.phpunit.result.cache
 *.log
