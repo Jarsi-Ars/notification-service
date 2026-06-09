@@ -1,0 +1,9 @@
+.git
+.gitignore
+docker/
+!docker/nginx
+!docker/php-fpm
+vendor/
+node_modules/
+.env
+*.log
