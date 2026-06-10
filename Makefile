@@ -30,5 +30,6 @@ migrate: ## Раскатить новые миграции
 migrate-fresh: ## Пересоздать схему
 	$(DC) exec php-fpm php artisan migrate:fresh --force
 
-test: ## Запустить тесты на тестовой БД
+test: ## Запустить интеграционные тесты на тестовой БД
+	$(DC) exec php-fpm php artisan migrate:fresh --database=pgsql_testing --force
 	$(DC) exec php-fpm php artisan test
