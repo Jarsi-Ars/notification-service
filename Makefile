@@ -12,8 +12,8 @@ restart: ## Перезапустить все сервисы
 ps: ## Список контейнеров
 	$(DC) ps
 
-sh: ## Войти в sh контейнера (service=php-fpm по умолчанию)
-	$(DC) exec $${service:-php-fpm} sh
+sh: ## Войти в php-fpm контейнер
+	$(DC) exec php-fpm sh
 
 logs: ## Логи всех сервисов
 	$(DC) logs -f
@@ -22,6 +22,13 @@ setup: ## Первоначальная настройка стенда
 	$(DC) exec php-fpm composer install
 	$(DC) exec php-fpm php artisan key:generate --no-interaction
 	$(DC) exec php-fpm php artisan migrate --force
+	$(DC) exec php-fpm php artisan db:seed --force
 
 migrate: ## Раскатить новые миграции
 	$(DC) exec php-fpm php artisan migrate
+
+migrate-fresh: ## Пересоздать схему
+	$(DC) exec php-fpm php artisan migrate:fresh --force
+
+test: ## Запустить тесты на тестовой БД
+	$(DC) exec php-fpm php artisan test
