@@ -83,6 +83,31 @@ services:
             timeout: 10s
             retries: 5
 
+    worker:
+        container_name: notifier-worker
+        build:
+            context: ./../
+            dockerfile: ./docker/php-fpm/Dockerfile
+            args:
+                - PUID=${PUID}
+                - PGID=${PGID}
+        command: >
+            php artisan queue:work rabbitmq
+            --queue=notifications-transactional,notifications-marketing
+            --tries=3 --max-time=3600
+        restart: unless-stopped
+        volumes:
+            - ./../:/var/www
+            - vendor_data:/var/www/vendor
+        networks: [app-network]
+        depends_on:
+            postgres:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+            rabbitmq:
+                condition: service_healthy
+
 networks:
     app-network:
         driver: bridge

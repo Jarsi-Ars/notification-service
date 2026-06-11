@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use Database\Seeders\SubscriberSeeder;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -18,6 +19,7 @@ class DispatchNotificationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Queue::fake();
         $this->seed(SubscriberSeeder::class);
         Redis::connection()->flushdb();
     }

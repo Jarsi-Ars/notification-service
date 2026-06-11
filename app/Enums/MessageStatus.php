@@ -10,4 +10,12 @@ enum MessageStatus: string
     case Sent = 'sent';
     case Delivered = 'delivered';
     case Failed = 'failed';
+
+    public function isTerminal(): bool
+    {
+        return match ($this) {
+            self::Delivered, self::Failed => true,
+            default                       => false,
+        };
+    }
 }
