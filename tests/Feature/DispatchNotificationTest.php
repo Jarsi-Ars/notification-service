@@ -158,4 +158,42 @@ class DispatchNotificationTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors([$errorField]);
     }
+
+    public function test_missing_idempotency_key_returns_400(): void
+    {
+        $this->postJson('/api/notifications', [
+            'channel'        => 'sms',
+            'priority'       => 'transactional',
+            'body'           => 'hi',
+            'subscriber_ids' => [1],
+        ])->assertStatus(400)
+            ->assertJsonFragment(['message' => 'Idempotency-Key header is required']);
+    }
+
+    public function test_duplicate_key_replays_same_response(): void
+    {
+        $payload = [
+            'channel'        => 'sms',
+            'priority'       => 'transactional',
+            'body'           => 'test idempotency',
+            'subscriber_ids' => [1, 2],
+        ];
+        $idempotencyKey = (string) Str::uuid();
+
+        $first = $this->withHeader('Idempotency-Key', $idempotencyKey)
+            ->postJson('/api/notifications', $payload);
+
+        $first->assertStatus(202);
+        $requestId = $first->json('request_id');
+
+        $second = $this->withHeader('Idempotency-Key', $idempotencyKey)
+            ->postJson('/api/notifications', $payload);
+
+        $second->assertStatus(202)
+            ->assertJsonFragment(['request_id' => $requestId])
+            ->assertHeader('Idempotency-Replayed', 'true');
+
+        $this->assertDatabaseCount('notification_requests', 1);
+        $this->assertDatabaseCount('notification_messages', 2);
+    }
 }
